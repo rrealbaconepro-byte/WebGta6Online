@@ -1,0 +1,17 @@
+{
+  "name": "gta6-online-site",
+  "version": "1.0.0",
+  "description": "GTA 6 Online (G6MP) website - made by bbroot",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "bbroot",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

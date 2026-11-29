@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>GTA 6 Online — G6MP</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; min-height: 100vh; font-family: Arial, Helvetica, sans-serif; color: #fff;
+    background: linear-gradient(160deg, #2a0f4d, #c2185b, #ff9a3c, #7b2ff7);
+    background-size: 300% 300%; animation: bgShift 18s ease infinite;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  body.locked { overflow: hidden; }
+
+  @keyframes bgShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  @keyframes dropIn { from{opacity:0; transform:translateY(-40px) scale(.95)} to{opacity:1; transform:none} }
+  @keyframes fadeUp { from{opacity:0; transform:translateY(30px)} to{opacity:1; transform:none} }
+  @keyframes glow { 0%,100%{text-shadow:0 0 12px rgba(255,154,60,.5), 0 4px 24px rgba(0,0,0,.4)} 50%{text-shadow:0 0 34px rgba(255,154,60,1), 0 4px 24px rgba(0,0,0,.4)} }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(255,154,60,.7)} 70%{box-shadow:0 0 0 18px rgba(255,154,60,0)} 100%{box-shadow:0 0 0 0 rgba(255,154,60,0)} }
+  @keyframes zoomIn { from{opacity:0; transform:scale(.8)} to{opacity:1; transform:scale(1)} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+  header { padding: 40px 20px 10px; text-align: center; }
+  h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 5rem); letter-spacing: 2px; text-transform: uppercase;
+       animation: dropIn 1s ease both, glow 3s ease-in-out 1s infinite; }
+  header p { opacity: .9; font-size: 1.1rem; max-width: 700px; margin: 12px auto 0; animation: fadeUp 1s ease .4s both; }
+  main { width: 100%; max-width: 900px; padding: 20px; }
+
+  .card { background: rgba(0,0,0,.5); border-radius: 16px; padding: 22px; margin-bottom: 24px;
+          box-shadow: 0 10px 40px rgba(0,0,0,.4); line-height: 1.6;
+          opacity: 0; transform: translateY(40px); transition: opacity .8s ease, transform .8s ease, box-shadow .3s ease; }
+  .card.visible { opacity: 1; transform: none; }
+  .card:hover { box-shadow: 0 16px 50px rgba(255,154,60,.35); transform: translateY(-4px); }
+  .card h2 { margin-top: 0; }
+  .card h3 { margin-bottom: 6px; color: #ffd08a; }
+  video { width: 100%; border-radius: 10px; background: #000; display: block; }
+  .direct { display: inline-block; margin-top: 10px; font-size: .9rem; color: #ffd08a; }
+  .steps { padding-left: 20px; line-height: 1.7; }
+  pre { background: #0d0a14; border-radius: 10px; padding: 14px; overflow-x: auto; margin: 8px 0 14px; }
+  code { font-family: Consolas, Menlo, monospace; font-size: .92rem; color: #ffe2b8; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid rgba(255,255,255,.15); vertical-align: top; }
+  th { color: #ffd08a; }
+  tr { transition: background .2s; }
+  tr:hover td { background: rgba(255,255,255,.06); }
+  li { transition: transform .2s; }
+  li:hover { transform: translateX(6px); }
+
+  .btn {
+    display: inline-block; padding: 14px 36px; font-size: 1.1rem; font-weight: bold; border-radius: 999px;
+    background: #ff9a3c; color: #1a1020; text-decoration: none; cursor: pointer; border: 0;
+    transition: transform .2s, background .2s; animation: pulse 2s infinite;
+  }
+  .btn:hover { background: #ffb366; transform: scale(1.08); }
+  .center { text-align: center; }
+  footer { padding: 30px 20px 40px; text-align: center; opacity: .9; animation: float 4s ease-in-out infinite; }
+
+  /* Enter gate + fullscreen intro */
+  #intro { position: fixed; inset: 0; background: #000; z-index: 100; transition: opacity .8s ease; }
+  #intro.hidden { opacity: 0; pointer-events: none; }
+  #introVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; opacity: 0; transition: opacity .6s; }
+  #introVideo.on { opacity: 1; }
+  #gate { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #000; z-index: 2; }
+  #gate h2 { margin: 0; font-size: clamp(2rem, 6vw, 4rem); text-transform: uppercase; letter-spacing: 3px; animation: glow 3s ease-in-out infinite; }
+  #gate.gone { display: none; }
+
+  /* Popup */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.75);
+    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    animation: fadeUp .4s ease both;
+  }
+  .overlay.hidden { display: none; }
+  .popup { background: #15111f; border-radius: 16px; padding: 24px; width: 100%; max-width: 760px; text-align: center;
+           box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: zoomIn .5s ease both; }
+  .popup h2 { margin: 0 0 16px; }
+  .popup button { margin-top: 18px; }
+</style>
+</head>
+<body class="locked">
+
+<!-- Click-to-enter gate + fullscreen intro (disappears after 15 seconds) -->
+<div id="intro">
+  <div id="gate">
+    <h2>GTA 6 Online</h2>
+    <button class="btn" id="enterBtn">Click to enter</button>
+  </div>
+  <video id="introVideo" playsinline preload="auto" referrerpolicy="no-referrer"></video>
+</div>
+
+<header>
+  <h1>GTA 6 Online</h1>
+  <p>G6MP (Standalone Multiplayer Framework)</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Gameplay of GTA 6 Online</h2>
+    <video id="mainVideo" controls preload="metadata" playsinline referrerpolicy="no-referrer"></video>
+    <a class="direct" target="_blank" rel="noopener"
+       href="https://video.twimg.com/amplify_video/2126423955741331456/vid/avc1/640x336/ASl5w1lS1Kp3B_0T.mp4">Open video directly</a>
+  </section>
+
+  <section class="card">
+    <h2>GTA 6 Online — G6MP (Standalone Multiplayer Framework)</h2>
+    <p>An independent multiplayer framework (in the style of FiveM / alt:V) featuring its own dedicated server, binary UDP protocol, test client, and C-ABI SDK ready to be integrated with a runtime layer (e.g., voctory or Tigonida).</p>
+    <p>The project does not use any Xbox Live or Rockstar services, contains no game files, and has zero external dependencies (pure Rust std).</p>
+
+    <h3>Project Structure</h3>
+    <table>
+      <tr><th>Crate</th><th>Role</th></tr>
+      <tr><td><code>crates/protocol</code> (g6mp-protocol)</td><td>Binary G6MP network protocol (big-endian, boundary validation, header with sequence/ack, client and server packets, player and vehicle states).</td></tr>
+      <tr><td><code>crates/server</code> (gta6-server)</td><td>Dedicated UDP server with a fixed-timestep loop (30 Hz by default), session management, heartbeat/timeouts, spatial filtering (Area of Interest), chat and commands (/who, /tp, /help), and a vehicle registry.</td></tr>
+      <tr><td><code>crates/client</code> (gta6-client)</td><td>NetworkClient client library + interactive CLI client and bot mode (--bot-secs) for load testing.</td></tr>
+      <tr><td><code>crates/bridge-sdk</code> (g6mp-bridge-sdk)</td><td>C-ABI integration layer (cdylib / staticlib + include/g6mp_bridge.h) for connecting to the game runtime.</td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Quick Start</h2>
+
+    <h3>Building and Testing</h3>
+    <pre><code>cargo test
+cargo build --release</code></pre>
+
+    <h3>Starting the Dedicated Server</h3>
+    <pre><code>cargo run -p g6mp-server -- --bind 127.0.0.1:7777 --tick-rate 30 --max-players 64</code></pre>
+
+    <h3>Starting the Test Client (in a Second Terminal)</h3>
+    <pre><code>cargo run -p g6mp-client -- --server 127.0.0.1:7777 --name Lucia</code></pre>
+
+    <h3>Available Client Commands</h3>
+    <p>Type any text to send a chat message (or a server command: <code>/who</code>, <code>/tp 10 20 5</code>, <code>/help</code>).</p>
+    <ul>
+      <li><code>!move &lt;x&gt; &lt;y&gt; &lt;z&gt;</code> — Update the local player's position.</li>
+      <li><code>!spawn &lt;hex_model&gt;</code> — Spawn a vehicle (e.g., <code>!spawn 0xDEADBEEF</code>).</li>
+      <li><code>!players</code> — Display synchronized players and vehicles.</li>
+      <li><code>!quit</code> — Disconnect cleanly.</li>
+    </ul>
+
+    <h3>Bot Mode (Movement Testing)</h3>
+    <pre><code>cargo run -p g6mp-client -- --server 127.0.0.1:7777 --name Bot1 --bot-secs 10</code></pre>
+  </section>
+
+  <section class="card">
+    <h2>Next Steps (Roadmap)</h2>
+    <ol class="steps">
+      <li><strong>Reliable UDP Channel</strong> — Retransmission of critical events (join/leave, chat, vehicle spawn/despawn, RPC) using the sequence/ack/ack_bits fields in PacketHeader.</li>
+      <li><strong>Client-Side Interpolation and Prediction</strong> — A snapshot buffer (100 ms) for smooth movement of remote players and vehicles.</li>
+      <li><strong>Resource / Scripting System</strong> — Loading server-side game modes (e.g., Lua/WASM).</li>
+      <li><strong>Runtime Integration (voctory / Tigonida)</strong> — Connecting g6mp-bridge-sdk to read player positions and spawn/update remote peds and vehicles.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>How this page works</h2>
+    <ol class="steps">
+      <li>Click to enter. A fullscreen intro video plays with sound and disappears after 15 seconds.</li>
+      <li>Then a popup shows a short muted preview of how the project looks.</li>
+      <li>Press <strong>OK</strong> to close the popup and go to the main page.</li>
+      <li>Press play on the gameplay video to watch it with sound.</li>
+      <li>Press the button below to open the project files on GitHub.</li>
+    </ol>
+  </section>
+
+  <section class="card center">
+    <h2>Project files</h2>
+    <a class="btn" href="https://github.com/rrealbaconepro-byte/Gta6Online/tree/main">Go to the files</a>
+  </section>
+</main>
+
+<footer>Made by bbroot</footer>
+
+<!-- Popup (shown after the intro) -->
+<div class="overlay hidden" id="overlay">
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+    <h2 id="popupTitle">Here is how our project looks like</h2>
+    <video id="popupVideo" muted loop playsinline preload="auto" referrerpolicy="no-referrer"></video>
+    <a class="direct" target="_blank" rel="noopener"
+       href="https://video.twimg.com/amplify_video/2126283528971169792/vid/avc1/1280x720/tDdx-rXw_NpbuWyc.mp4">Open video directly</a>
+    <br>
+    <button class="btn" id="okBtn">OK</button>
+  </div>
+</div>
+
+<script>
+  // Every video tries its sources in order. It only gives up when ALL of them fail.
+  const SOURCES = {
+    intro: [
+      'intro.mp4',
+      'https://rr4---sn-u15hn5-51.googlevideo.com/videoplayback?expire=1795932086&ei=VmsLa43LLs6hq7YP973FsQg&ip=2a01%3A4f9%3Ac01d%3A1d64%3Aac71%3A2a8%3A9009%3A7464&id=o-ANytnkWwkBSqEeW3CJzEgjXo4e8QT99INMtb0ti7fj-h&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=aub%2Caub&pcm2=no&bui=AZFAFb9-egHDo2G6poKkVx2YKHILDbqALpRBBhcb9VyjyBn5nzDmZRFxGsoqlkZ-SNunthCUA6s7eIG_&spc=nfZ8ZvEFGLWtFUvfFJxCH4Kpz-TwOUVbSpQo-3dX3dc2n0BUFhvxtRR0oF1l&vprv=1&svpuc=1&mime=video%2Fmp4&ns=UZqIa2U09QMd8HTRSNW_cpwa&rqh=1&gir=yes&clen=1297222&ratebypass=yes&dur=15.325&lmt=1795014961940973&epbp=1&fexp=51565115,52250119&c=WEB&sefc=1&txp=5438234&n=8iVDC8IXCcsqAw&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cpcm2%2Cbui%2Cspc%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Cgir%2Cclen%2Cratebypass%2Cdur%2Clmt&sig=AE0s2JYwRgIhAOTahxgyn-KhvkKDa76xsakUEiwhXXi85kdbW3gpNoImAiEAwOoX9A8l3uqOCNcEjv3NaMBQa951fDl_EMVpMo2ACic%3D&title=GTA+6+Intro+Screen+%284K+HD%29%20-%20Downloaded%20from%20zolotube.com&extension=mp4&redirect_counter=1&rm=sn-ixhe7l&rrc=104&req_id=c0aa9ff4ee0ba3ee&cms_redirect=yes&cps=262&ipbypass=yes&met=1795910491,&mh=3C&mip=185.87.119.86&mm=18&mn=sn-u15hn5-51&ms=aub&mt=1795910000&mv=m&mvi=4&pl=22&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRQIhANsmteUDlvbtij5B6BOl9P4JkAY0WVKhqCr9GiFcDqMqAiBqK2PnIOPrE-rBdG4DClb9sZRj8aKUjYpTXfdENog7qg%3D%3D'
+    ],
+    gameplay: [
+      'gameplay.mp4',
+      'https://video.twimg.com/amplify_video/2126423955741331456/vid/avc1/640x336/ASl5w1lS1Kp3B_0T.mp4'
+    ],
+    preview: [
+      'preview.mp4',
+      'https://video.twimg.com/amplify_video/2126283528971169792/vid/avc1/1280x720/tDdx-rXw_NpbuWyc.mp4'
+    ]
+  };
+
+  function loadVideo(video, urls, onAllFailed) {
+    let i = 0;
+    function tryNext() {
+      if (i >= urls.length) { if (onAllFailed) onAllFailed(); return; }
+      video.src = urls[i++];
+      video.load();
+    }
+    video.addEventListener('error', tryNext);
+    tryNext();
+  }
+
+  const intro = document.getElementById('intro');
+  const gate = document.getElementById('gate');
+  const introVideo = document.getElementById('introVideo');
+  const mainVideo = document.getElementById('mainVideo');
+  const overlay = document.getElementById('overlay');
+  const popupVideo = document.getElementById('popupVideo');
+  let introDone = false, introFailed = false, entered = false;
+
+  popupVideo.muted = true; // no audio in the popup
+
+  loadVideo(introVideo, SOURCES.intro, () => { introFailed = true; if (entered) finishIntro(); });
+  loadVideo(mainVideo, SOURCES.gameplay);
+  loadVideo(popupVideo, SOURCES.preview);
+
+  function finishIntro() {
+    if (introDone) return;
+    introDone = true;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    introVideo.pause();
+    intro.classList.add('hidden');
+    setTimeout(() => {
+      intro.remove(); // the intro video is gone for good
+      document.body.classList.remove('locked');
+      overlay.classList.remove('hidden');
+      popupVideo.play().catch(() => {});
+    }, 800);
+  }
+
+  document.getElementById('enterBtn').addEventListener('click', () => {
+    entered = true;
+    gate.classList.add('gone');
+    if (introFailed) { finishIntro(); return; }
+
+    // This click allows fullscreen and sound
+    if (intro.requestFullscreen) intro.requestFullscreen().catch(() => {});
+    introVideo.muted = false;
+    introVideo.volume = 1;
+    introVideo.classList.add('on');
+    introVideo.play().catch(() => {});
+
+    // Hard stop: the intro disappears 15 seconds after the click
+    setTimeout(finishIntro, 15000);
+    introVideo.addEventListener('ended', finishIntro);
+  });
+
+  document.getElementById('okBtn').addEventListener('click', () => {
+    popupVideo.pause();
+    overlay.classList.add('hidden');
+  });
+
+  // Scroll-in animation for the cards
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: .12 });
+  document.querySelectorAll('.card').forEach(c => io.observe(c));
+</script>
+</body>
+</html>
